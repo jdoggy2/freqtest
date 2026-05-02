@@ -78,14 +78,6 @@ extern "C" {
 
 
 
-/* Defines for myTIMER */
-#define myTIMER_INST                                                     (TIMA0)
-#define myTIMER_INST_IRQHandler                                 TIMA0_IRQHandler
-#define myTIMER_INST_INT_IRQN                                   (TIMA0_INT_IRQn)
-#define myTIMER_INST_LOAD_VALUE                                          (3199U)
-
-
-
 /* Defines for mySPI */
 #define mySPI_INST                                                         SPI1
 #define mySPI_INST_IRQHandler                                   SPI1_IRQHandler
@@ -104,24 +96,24 @@ extern "C" {
 #define GPIO_mySPI_IOMUX_SCLK                                   (IOMUX_PINCM26)
 #define GPIO_mySPI_IOMUX_SCLK_FUNC                   IOMUX_PINCM26_PF_SPI1_SCLK
 #define GPIO_mySPI_CS0_PORT                                               GPIOB
-#define GPIO_mySPI_CS0_PIN                                        DL_GPIO_PIN_6
-#define GPIO_mySPI_IOMUX_CS0                                    (IOMUX_PINCM23)
-#define GPIO_mySPI_IOMUX_CS0_FUNC                     IOMUX_PINCM23_PF_SPI1_CS0
+#define GPIO_mySPI_CS0_PIN                                       DL_GPIO_PIN_20
+#define GPIO_mySPI_IOMUX_CS0                                    (IOMUX_PINCM48)
+#define GPIO_mySPI_IOMUX_CS0_FUNC                     IOMUX_PINCM48_PF_SPI1_CS0
 
 
 
 /* Port definition for Pin Group gpioLED */
 #define gpioLED_PORT                                                     (GPIOA)
 
-/* Defines for LED1: GPIOA.1 with pinCMx 2 on package pin 34 */
-#define gpioLED_LED1_PIN                                         (DL_GPIO_PIN_1)
-#define gpioLED_LED1_IOMUX                                        (IOMUX_PINCM2)
+/* Defines for LED1: GPIOA.0 with pinCMx 1 on package pin 33 */
+#define gpioLED_LED1_PIN                                         (DL_GPIO_PIN_0)
+#define gpioLED_LED1_IOMUX                                        (IOMUX_PINCM1)
 /* Port definition for Pin Group gpioCS */
-#define gpioCS_PORT                                                      (GPIOA)
+#define gpioCS_PORT                                                      (GPIOB)
 
-/* Defines for csPIN: GPIOA.28 with pinCMx 3 on package pin 35 */
-#define gpioCS_csPIN_PIN                                        (DL_GPIO_PIN_28)
-#define gpioCS_csPIN_IOMUX                                        (IOMUX_PINCM3)
+/* Defines for csPIN: GPIOB.6 with pinCMx 23 on package pin 58 */
+#define gpioCS_csPIN_PIN                                         (DL_GPIO_PIN_6)
+#define gpioCS_csPIN_IOMUX                                       (IOMUX_PINCM23)
 
 
 /* clang-format on */
@@ -130,7 +122,6 @@ void SYSCFG_DL_init(void);
 void SYSCFG_DL_initPower(void);
 void SYSCFG_DL_GPIO_init(void);
 void SYSCFG_DL_SYSCTL_init(void);
-void SYSCFG_DL_myTIMER_init(void);
 void SYSCFG_DL_mySPI_init(void);
 
 

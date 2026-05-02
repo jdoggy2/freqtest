@@ -40,7 +40,6 @@
 
 #include "ti_msp_dl_config.h"
 
-DL_TimerA_backupConfig gmyTIMERBackup;
 DL_SPI_backupConfig gmySPIBackup;
 
 /*
@@ -53,10 +52,8 @@ SYSCONFIG_WEAK void SYSCFG_DL_init(void)
     SYSCFG_DL_GPIO_init();
     /* Module-Specific Initializations*/
     SYSCFG_DL_SYSCTL_init();
-    SYSCFG_DL_myTIMER_init();
     SYSCFG_DL_mySPI_init();
     /* Ensure backup structures have no valid state */
-	gmyTIMERBackup.backupRdy 	= false;
 	gmySPIBackup.backupRdy 	= false;
 
 }
@@ -68,7 +65,6 @@ SYSCONFIG_WEAK bool SYSCFG_DL_saveConfiguration(void)
 {
     bool retStatus = true;
 
-	retStatus &= DL_TimerA_saveConfiguration(myTIMER_INST, &gmyTIMERBackup);
 	retStatus &= DL_SPI_saveConfiguration(mySPI_INST, &gmySPIBackup);
 
     return retStatus;
@@ -79,7 +75,6 @@ SYSCONFIG_WEAK bool SYSCFG_DL_restoreConfiguration(void)
 {
     bool retStatus = true;
 
-	retStatus &= DL_TimerA_restoreConfiguration(myTIMER_INST, &gmyTIMERBackup, false);
 	retStatus &= DL_SPI_restoreConfiguration(mySPI_INST, &gmySPIBackup);
 
     return retStatus;
@@ -89,12 +84,10 @@ SYSCONFIG_WEAK void SYSCFG_DL_initPower(void)
 {
     DL_GPIO_reset(GPIOA);
     DL_GPIO_reset(GPIOB);
-    DL_TimerA_reset(myTIMER_INST);
     DL_SPI_reset(mySPI_INST);
 
     DL_GPIO_enablePower(GPIOA);
     DL_GPIO_enablePower(GPIOB);
-    DL_TimerA_enablePower(myTIMER_INST);
     DL_SPI_enablePower(mySPI_INST);
     delay_cycles(POWER_STARTUP_DELAY);
 }
@@ -108,18 +101,17 @@ SYSCONFIG_WEAK void SYSCFG_DL_GPIO_init(void)
         GPIO_mySPI_IOMUX_PICO, GPIO_mySPI_IOMUX_PICO_FUNC);
     DL_GPIO_initPeripheralInputFunction(
         GPIO_mySPI_IOMUX_POCI, GPIO_mySPI_IOMUX_POCI_FUNC);
-    
-	DL_GPIO_initPeripheralOutputFunction(
-		 GPIO_mySPI_IOMUX_CS0, GPIO_mySPI_IOMUX_CS0_FUNC);
+    DL_GPIO_initPeripheralOutputFunction(
+        GPIO_mySPI_IOMUX_CS0, GPIO_mySPI_IOMUX_CS0_FUNC);
 
     DL_GPIO_initDigitalOutput(gpioLED_LED1_IOMUX);
 
     DL_GPIO_initDigitalOutput(gpioCS_csPIN_IOMUX);
 
-    DL_GPIO_clearPins(GPIOA, gpioLED_LED1_PIN |
-		gpioCS_csPIN_PIN);
-    DL_GPIO_enableOutput(GPIOA, gpioLED_LED1_PIN |
-		gpioCS_csPIN_PIN);
+    DL_GPIO_setPins(gpioLED_PORT, gpioLED_LED1_PIN);
+    DL_GPIO_enableOutput(gpioLED_PORT, gpioLED_LED1_PIN);
+    DL_GPIO_setPins(gpioCS_PORT, gpioCS_csPIN_PIN);
+    DL_GPIO_enableOutput(gpioCS_PORT, gpioCS_csPIN_PIN);
 
 }
 
@@ -133,45 +125,6 @@ SYSCONFIG_WEAK void SYSCFG_DL_SYSCTL_init(void)
 
     
 	DL_SYSCTL_setSYSOSCFreq(DL_SYSCTL_SYSOSC_FREQ_BASE);
-
-}
-
-
-
-/*
- * Timer clock configuration to be sourced by BUSCLK /  (32000000 Hz)
- * timerClkFreq = (timerClkSrc / (timerClkDivRatio * (timerClkPrescale + 1)))
- *   32000000 Hz = 32000000 Hz / (1 * (0 + 1))
- */
-static const DL_TimerA_ClockConfig gmyTIMERClockConfig = {
-    .clockSel    = DL_TIMER_CLOCK_BUSCLK,
-    .divideRatio = DL_TIMER_CLOCK_DIVIDE_1,
-    .prescale    = 0U,
-};
-
-/*
- * Timer load value (where the counter starts from) is calculated as (timerPeriod * timerClockFreq) - 1
- * myTIMER_INST_LOAD_VALUE = (100 us * 32000000 Hz) - 1
- */
-static const DL_TimerA_TimerConfig gmyTIMERTimerConfig = {
-    .period     = myTIMER_INST_LOAD_VALUE,
-    .timerMode  = DL_TIMER_TIMER_MODE_PERIODIC_UP,
-    .startTimer = DL_TIMER_STOP,
-};
-
-SYSCONFIG_WEAK void SYSCFG_DL_myTIMER_init(void) {
-
-    DL_TimerA_setClockConfig(myTIMER_INST,
-        (DL_TimerA_ClockConfig *) &gmyTIMERClockConfig);
-
-    DL_TimerA_initTimerMode(myTIMER_INST,
-        (DL_TimerA_TimerConfig *) &gmyTIMERTimerConfig);
-    DL_TimerA_enableInterrupt(myTIMER_INST , DL_TIMERA_INTERRUPT_ZERO_EVENT);
-    DL_TimerA_enableClock(myTIMER_INST);
-
-
-
-
 
 }
 
@@ -199,9 +152,9 @@ SYSCONFIG_WEAK void SYSCFG_DL_mySPI_init(void) {
     /*
      * Set the bit rate clock divider to generate the serial output clock
      *     outputBitRate = (spiInputClock) / ((1 + SCR) * 2)
-     *     8000000 = (32000000)/((1 + 1) * 2)
+     *     16000000 = (32000000)/((1 + 0) * 2)
      */
-    DL_SPI_setBitRateSerialClockDivider(mySPI_INST, 1);
+    DL_SPI_setBitRateSerialClockDivider(mySPI_INST, 0);
     /* Set RX and TX FIFO threshold levels */
     DL_SPI_setFIFOThreshold(mySPI_INST, DL_SPI_RX_FIFO_LEVEL_1_2_FULL, DL_SPI_TX_FIFO_LEVEL_1_2_EMPTY);
 
